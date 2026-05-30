@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Pearcy's Freeby Jeebies</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1a1a1a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Freeby Jeebies" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+  :root {
+    --bg:#1a1a1a; --surface:#242424; --surface-hi:#2c2c2c;
+    --border:#363636; --border-mid:#444444;
+    --text:#e8e5e0; --text-mid:#a09890; --text-dim:#686260;
+    --accent:#c9a96e; --accent-dim:#a07840; --accent-deep:#4a3010; --accent-pale:#f0e4cc;
+    --danger-bg:#2a1a1a; --danger-text:#e87060; --danger-border:#6a2828;
+    --success-bg:#142018; --success-text:#6aaa5a; --success-border:#284830;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; background:var(--bg); color:var(--text);
+    font-family: system-ui, sans-serif; padding:2rem 1rem;
+    display:flex; justify-content:center;
+  }
+  .wrap { width:100%; max-width:620px; }
+  .head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+  .head svg { color:var(--accent); }
+  h1 { margin:0; font-size:16px; font-weight:500; letter-spacing:0.01em; }
+  .sub { margin:0 0 1.5rem; font-size:13px; line-height:1.65; color:var(--text-mid); }
+
+  /* tabs */
+  .tabs { display:flex; gap:6px; margin-bottom:1.5rem; background:var(--surface);
+    border:0.5px solid var(--border); border-radius:10px; padding:4px; }
+  .tab { flex:1; display:flex; align-items:center; justify-content:center; gap:7px;
+    background:transparent; border:none; color:var(--text-dim); font-family:inherit;
+    font-size:13px; font-weight:500; padding:8px 10px; border-radius:7px; cursor:pointer; }
+  .tab svg { display:block; }
+  .tab.active { background:var(--surface-hi); color:var(--text); }
+  .tab .count { font-size:11px; color:var(--accent-deep); background:var(--accent);
+    border-radius:20px; padding:1px 7px; font-weight:600; }
+
+  .keycard { background:var(--surface); border:0.5px solid var(--border);
+    border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; }
+  .keycard.compact { padding:10px 14px; display:flex; align-items:center;
+    justify-content:space-between; gap:12px; }
+  .keycard .label { font-size:10px; font-weight:500; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-dim); margin-bottom:8px; }
+  .keycard p { margin:0 0 12px; font-size:13px; line-height:1.6; color:var(--text-mid); }
+  .keycard a { color:var(--accent); text-decoration:none; }
+  .keycard a:hover { text-decoration:underline; }
+  .keyrow { display:flex; gap:8px; }
+  input.field { flex:1; width:100%; background:var(--bg); border:0.5px solid var(--border-mid);
+    border-radius:8px; color:var(--text); font-size:13px; padding:9px 12px;
+    outline:none; font-family:inherit; }
+  input.field::placeholder { color:var(--text-dim); }
+  .keystatus { font-size:12px; color:var(--text-mid); display:flex; align-items:center; gap:7px; }
+  .keystatus .dot { width:7px; height:7px; border-radius:50%; background:#6aaa5a; flex-shrink:0; }
+  .linklike { background:transparent; border:none; color:var(--text-dim);
+    font-size:12px; cursor:pointer; font-family:inherit; padding:4px 2px; }
+  .linklike:hover { color:var(--text-mid); }
+
+  .searchbar { position:relative; margin-bottom:1rem; }
+  .searchbar .icon { position:absolute; left:12px; top:50%; transform:translateY(-50%);
+    color:var(--text-dim); display:flex; pointer-events:none; }
+  input#q { width:100%; background:var(--bg); border:0.5px solid var(--border-mid);
+    border-radius:8px; color:var(--text); font-size:13px;
+    padding:10px 38px 10px 38px; outline:none; font-family:inherit; }
+  input#q::placeholder { color:var(--text-dim); }
+  input#q:disabled { background:var(--surface-hi); color:var(--text-dim); }
+  .clear { position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    background:transparent; border:none; color:var(--text-dim); cursor:pointer;
+    display:none; padding:4px; }
+  .clear svg { display:block; }
+
+  .status { font-size:13px; color:var(--text-dim); padding:8px 2px; display:flex;
+    align-items:center; gap:10px; }
+  .spinner { width:15px; height:15px; border-radius:50%;
+    border:2.5px solid var(--border); border-top-color:var(--accent);
+    animation:spin 0.85s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  .err { background:var(--danger-bg); color:var(--danger-text);
+    border:0.5px solid var(--danger-border); border-radius:8px;
+    padding:10px 12px; font-size:13px; margin-bottom:12px; }
+  .err .title { font-weight:500; margin-bottom:6px; }
+  .err .detail { font-family:monospace; font-size:11px; color:#a06058;
+    line-height:1.5; word-break:break-word; }
+
+  .list { display:flex; flex-direction:column; gap:8px; max-height:520px; overflow-y:auto; }
+  .list::-webkit-scrollbar { width:8px; }
+  .list::-webkit-scrollbar-thumb { background:var(--border); border-radius:8px; }
+
+  .card { display:flex; align-items:center; gap:12px; text-align:left;
+    background:var(--surface); border:0.5px solid var(--border);
+    border-radius:12px; padding:10px 12px; color:var(--text); }
+  .card.clickable { cursor:pointer; transition:background 0.12s, border-color 0.12s; }
+  .card.clickable:hover { background:var(--surface-hi); border-color:var(--border-mid); }
+  .poster { width:40px; height:60px; object-fit:cover; border-radius:5px;
+    border:0.5px solid var(--border); flex-shrink:0; }
+  .poster.ph { background:var(--surface-hi); display:flex; align-items:center;
+    justify-content:center; color:var(--text-dim); }
+  .card .meta { min-width:0; flex:1; }
+  .card .name { font-size:13.5px; font-weight:500; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .card .line2 { display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .ptype { font-size:11px; font-weight:500; color:var(--accent); }
+  .pyear { font-size:11px; color:var(--text-dim); }
+  .ratepill { font-size:11px; font-weight:500; color:var(--accent); }
+  .watchedtag { font-size:10px; font-weight:500; color:var(--success-text);
+    background:var(--success-bg); border:0.5px solid var(--success-border);
+    border-radius:20px; padding:1px 8px; }
+
+  /* star save toggle */
+  .star { background:transparent; border:none; padding:6px; cursor:pointer;
+    color:var(--text-dim); flex-shrink:0; display:flex; border-radius:6px; }
+  .star:hover { color:var(--text-mid); background:var(--surface-hi); }
+  .star.saved { color:var(--accent); }
+  .star svg { display:block; }
+
+  /* row action buttons in library */
+  .rowacts { display:flex; gap:6px; flex-shrink:0; }
+  .iconbtn { background:transparent; border:0.5px solid var(--border); border-radius:6px;
+    color:var(--text-mid); cursor:pointer; padding:6px; display:flex; }
+  .iconbtn:hover { border-color:var(--border-mid); color:var(--text); background:var(--surface-hi); }
+  .iconbtn svg { display:block; }
+  .iconbtn.on { color:var(--success-text); border-color:var(--success-border); background:var(--success-bg); }
+  .iconbtn.danger:hover { color:var(--danger-text); border-color:var(--danger-border); background:var(--danger-bg); }
+  .iconbtn.bm.on { color:var(--accent); border-color:var(--accent-dim); background:var(--surface-hi); }
+
+  /* library card: vertical so the bookmark editor can sit beneath the row */
+  .libcard { flex-direction:column; align-items:stretch; gap:0; }
+  .libcard .cardrow { display:flex; align-items:center; gap:12px; }
+  .bmline { display:flex; align-items:center; gap:6px; margin-top:5px;
+    font-size:11.5px; color:var(--accent); }
+  .bmline svg { flex-shrink:0; color:var(--accent-dim); }
+  .bmline span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .bmedit { margin-top:12px; padding-top:12px; border-top:0.5px solid var(--border);
+    display:flex; flex-direction:column; gap:10px; }
+  .bmfields { display:flex; gap:8px; }
+  .bmf { display:flex; flex-direction:column; gap:5px; width:72px; }
+  .bmf.grow { flex:1; width:auto; }
+  .bmf label { font-size:10px; font-weight:500; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-dim); }
+  .bmin { background:var(--bg); border:0.5px solid var(--border-mid); border-radius:8px;
+    color:var(--text); font-size:13px; padding:8px 10px; outline:none;
+    font-family:inherit; width:100%; }
+  .bmin::placeholder { color:var(--text-dim); }
+  .bmin.note { width:100%; }
+  .bmbtns { display:flex; align-items:center; gap:10px; }
+  .btn.sm { padding:7px 14px; font-size:12.5px; }
+  .btn:disabled { background:var(--surface-hi); color:var(--text-dim); border-color:var(--border); cursor:default; }
+
+  /* export/import */
+  .libtoolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
+  .sortwrap { display:flex; align-items:center; gap:8px; margin-left:auto; }
+  .sortwrap label { font-size:10px; font-weight:500; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-dim); }
+  .sortsel { background:var(--bg); border:0.5px solid var(--border-mid); border-radius:8px;
+    color:var(--text); font-size:12.5px; font-family:inherit; padding:7px 28px 7px 10px;
+    outline:none; cursor:pointer; appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a09890' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat:no-repeat; background-position:right 9px center; }
+  .sortsel:hover { border-color:var(--accent-dim); }
+
+  /* browse */
+  .browsebar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1.25rem; }
+  .browsebar .bf { display:flex; flex-direction:column; gap:5px; flex:1; min-width:120px; }
+  .browsebar .bf label { font-size:10px; font-weight:500; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-dim); }
+  .browsebar .sortsel { width:100%; }
+  .pager { display:flex; align-items:center; justify-content:center; gap:14px;
+    margin-top:1.25rem; padding-top:1rem; border-top:0.5px solid var(--border); }
+  .pageinfo { font-size:12px; color:var(--text-dim); min-width:120px; text-align:center; }
+  .ministar-spin { display:inline-block; width:14px; height:14px; border-radius:50%;
+    border:2px solid var(--border); border-top-color:var(--accent);
+    animation:spin 0.7s linear infinite; }
+  .importpanel { background:var(--surface); border:0.5px solid var(--border-mid);
+    border-radius:12px; padding:1.25rem; margin-bottom:1.5rem;
+    display:flex; flex-direction:column; gap:10px; }
+  .importpanel .hint { margin:0; font-size:12px; line-height:1.55; color:var(--text-mid); }
+  .importpanel .hint b { color:var(--text); font-weight:500; }
+  .importarea { background:var(--bg); border:0.5px solid var(--border-mid); border-radius:8px;
+    color:var(--text); font-family:monospace; font-size:12px; padding:10px 12px;
+    outline:none; min-height:90px; resize:vertical; width:100%; line-height:1.5; }
+  .importarea::placeholder { color:var(--text-dim); }
+  .importmsg { font-size:12px; border-radius:8px; padding:8px 12px; line-height:1.5; }
+  .importmsg.ok { background:var(--success-bg); color:var(--success-text); border:0.5px solid var(--success-border); }
+  .importmsg.bad { background:var(--danger-bg); color:var(--danger-text); border:0.5px solid var(--danger-border); }
+
+  /* selected panel */
+  .panel { background:var(--surface); border:0.5px solid var(--border-mid);
+    border-radius:12px; padding:1.25rem; margin-bottom:1.5rem; }
+  .panel .top { display:flex; gap:14px; margin-bottom:16px; }
+  .panel .poster { width:52px; height:78px; border-radius:6px; }
+  .panel .title { font-size:14px; font-weight:500; margin-bottom:4px; }
+  .panel .title .yr { color:var(--text-dim); font-weight:400; }
+  .pill { display:inline-block; font-size:11px; font-weight:500; color:var(--accent);
+    background:var(--surface-hi); border:0.5px solid var(--border);
+    border-radius:20px; padding:2px 10px; }
+  .label { font-size:10px; font-weight:500; text-transform:uppercase;
+    letter-spacing:0.08em; color:var(--text-dim); margin-bottom:8px; }
+  .urlbox { background:var(--bg); border:0.5px solid var(--border); border-radius:8px;
+    padding:10px 12px; font-family:monospace; font-size:12.5px; color:var(--accent-pale);
+    word-break:break-all; line-height:1.5; margin-bottom:14px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .btn { display:inline-flex; align-items:center; gap:7px; text-decoration:none;
+    border-radius:8px; padding:9px 14px; font-size:13px; font-weight:500;
+    cursor:pointer; font-family:inherit; border:0.5px solid var(--border); }
+  .btn svg { display:block; }
+  .btn.primary { background:var(--accent); color:var(--accent-deep); border:none; padding:9px 16px; }
+  .btn.ghost { background:var(--surface-hi); color:var(--text); border-color:var(--border-mid); }
+  .btn.plain { background:transparent; color:var(--text-mid); }
+  .btn.copied { color:var(--accent); }
+  .btn.saved { color:var(--accent); border-color:var(--accent-dim); }
+  .newsearch { margin-left:auto; background:transparent; color:var(--text-dim);
+    border:none; font-size:13px; cursor:pointer; padding:9px 4px; font-family:inherit; }
+
+  .empty { text-align:center; color:var(--text-dim); font-size:13px; line-height:1.6;
+    padding:2.5rem 1rem; }
+  .empty svg { color:var(--border-mid); margin-bottom:10px; }
+
+  .foot { margin-top:1.75rem; padding-top:1rem; border-top:0.5px solid var(--border);
+    font-size:11.5px; line-height:1.6; color:var(--text-dim); }
+  .foot b { color:var(--accent); font-weight:500; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="2" width="20" height="20" rx="2.5"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/><line x1="17" y1="17" x2="22" y2="17"/>
+    </svg>
+    <h1>Pearcy's Freeby Jeebies</h1>
+  </div>
+  <p class="sub">Search a movie or show, save it to your library, and get its PlayIMDb stream link.</p>
+
+  <!-- tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tabSearch" data-view="search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Search
+    </button>
+    <button class="tab" id="tabBrowse" data-view="browse">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Browse
+    </button>
+    <button class="tab" id="tabLibrary" data-view="library">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      Library <span class="count hidden" id="libCount">0</span>
+    </button>
+  </div>
+
+  <!-- ============ SEARCH VIEW ============ -->
+  <div id="viewSearch">
+    <div id="keySetup" class="keycard">
+      <div class="label">One-time setup &middot; TMDb API key</div>
+      <p>
+        Search and browsing are powered by the free TMDb API, which needs a key. Register at
+        <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer">themoviedb.org</a>,
+        then request a key under Settings &rarr; API (the v3 "API Key", a long string of letters and numbers).
+        Paste it below - it's stored only in this browser.
+      </p>
+      <div class="keyrow">
+        <input class="field" id="keyInput" type="text" placeholder="Paste your TMDb API key (v3)" autocomplete="off" />
+        <button class="btn primary" id="keySave">Save</button>
+      </div>
+      <div id="keyError" class="err hidden" style="margin-top:12px;margin-bottom:0;"></div>
+    </div>
+
+    <div id="keyBar" class="keycard compact hidden">
+      <div class="keystatus"><span class="dot"></span> TMDb key saved</div>
+      <button class="linklike" id="keyChange">Change key</button>
+    </div>
+
+    <div class="searchbar">
+      <span class="icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input id="q" type="text" placeholder="Search for a movie or TV show…" autocomplete="off" disabled />
+      <button class="clear" id="clear" title="Clear">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div id="panel" class="panel hidden"></div>
+    <div id="status" class="status hidden"></div>
+    <div id="error" class="err hidden"></div>
+    <div id="results" class="list"></div>
+  </div>
+
+  <!-- ============ BROWSE VIEW ============ -->
+  <div id="viewBrowse" class="hidden">
+    <div class="browsebar">
+      <div class="bf">
+        <label for="brMedia">Type</label>
+        <select id="brMedia" class="sortsel">
+          <option value="movie">Movies</option>
+          <option value="tv">TV Shows</option>
+        </select>
+      </div>
+      <div class="bf">
+        <label for="brGenre">Genre</label>
+        <select id="brGenre" class="sortsel"></select>
+      </div>
+      <div class="bf">
+        <label for="brSort">Sort by</label>
+        <select id="brSort" class="sortsel"></select>
+      </div>
+    </div>
+    <div id="brPanel" class="panel hidden"></div>
+    <div id="brStatus" class="status hidden"></div>
+    <div id="brError" class="err hidden"></div>
+    <div id="brResults" class="list"></div>
+    <div id="brPager" class="pager hidden">
+      <button class="btn ghost sm" id="brPrev">‹ Prev</button>
+      <span id="brPageInfo" class="pageinfo"></span>
+      <button class="btn ghost sm" id="brNext">Next ›</button>
+    </div>
+  </div>
+
+  <!-- ============ LIBRARY VIEW ============ -->
+  <div id="viewLibrary" class="hidden">
+    <div id="libToolbar" class="libtoolbar hidden">
+      <button class="btn ghost sm" id="exportFile">Export file</button>
+      <button class="btn ghost sm" id="exportClip">Copy to clipboard</button>
+      <button class="btn ghost sm" id="importToggle">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+      <div class="sortwrap">
+        <label for="sortSel">Sort</label>
+        <select id="sortSel" class="sortsel">
+          <option value="added_desc">Recently added</option>
+          <option value="added_asc">Oldest added</option>
+          <option value="progress">In progress first</option>
+          <option value="title_asc">Title A-Z</option>
+          <option value="title_desc">Title Z-A</option>
+          <option value="year_desc">Year (newest)</option>
+          <option value="year_asc">Year (oldest)</option>
+        </select>
+      </div>
+    </div>
+    <div id="importPanel" class="importpanel hidden">
+      <div class="label">Import library</div>
+      <p class="hint">Paste exported JSON below, or choose a file. Importing <b>merges</b> into your current library (existing titles updated, new ones added). The export also carries your TMDb key - it'll be applied only if this device doesn't already have one.</p>
+      <textarea id="importText" class="importarea" placeholder='Paste exported JSON here, e.g. {"app":"playimdb-finder",...}'></textarea>
+      <div class="bmbtns">
+        <button class="btn primary sm" id="importMerge">Merge in</button>
+        <button class="btn ghost sm" id="importPickFile">Choose file…</button>
+        <button class="linklike" id="importCancel">Cancel</button>
+      </div>
+      <div id="importMsg" class="importmsg hidden"></div>
+    </div>
+    <div id="libList" class="list"></div>
+  </div>
+
+  <p class="foot">
+    Search and browse via the free TMDb API. Library is saved in this browser only —
+    use Export to back it up or move it to another device (e.g. via Drive/iCloud/Dropbox).
+    Stream links point to playimdb.com, a third-party aggregator that embeds players it doesn't host.
+    Opens in a new tab. For the cleanest viewing, open streams in <b>Firefox with uBlock Origin</b> -
+    it blocks the trackers, pop-ups and overlay ads across the player's nested frames.
+  </p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const KEY_STORE = "playimdb_omdb_key";
+  const LIB_STORE = "playimdb_library";
+  const SORT_STORE = "playimdb_sort";
+
+  let apiKey = "";
+  try { apiKey = localStorage.getItem(KEY_STORE) || ""; } catch (e) {}
+
+  let sortMode = "added_desc";
+  try { sortMode = localStorage.getItem(SORT_STORE) || "added_desc"; } catch (e) {}
+
+  // library: array of { imdbID, Title, Year, Type, Poster, watched, addedAt }
+  let library = [];
+  try { library = JSON.parse(localStorage.getItem(LIB_STORE) || "[]"); } catch (e) { library = []; }
+  function saveLibrary() {
+    try { localStorage.setItem(LIB_STORE, JSON.stringify(library)); } catch (e) {}
+  }
+  const inLibrary = (id) => library.some((x) => x.imdbID === id);
+  function addToLibrary(e) {
+    if (inLibrary(e.imdbID)) return;
+    library.unshift({
+      imdbID: e.imdbID, Title: e.Title, Year: e.Year, Type: e.Type,
+      Poster: e.Poster, tmdbId: e.tmdbId, tmdbType: e.tmdbType,
+      watched: false, addedAt: Date.now(),
+    });
+    saveLibrary();
+  }
+  function removeFromLibrary(id) {
+    library = library.filter((x) => x.imdbID !== id);
+    saveLibrary();
+  }
+  function toggleWatched(id) {
+    const item = library.find((x) => x.imdbID === id);
+    if (item) { item.watched = !item.watched; saveLibrary(); }
+  }
+  // bookmark: { season, episode, time, note, updatedAt } — season/episode only used for series
+  function setBookmark(id, bm) {
+    const item = library.find((x) => x.imdbID === id);
+    if (!item) return;
+    const clean = {
+      season: (bm.season || "").trim(),
+      episode: (bm.episode || "").trim(),
+      time: (bm.time || "").trim(),
+      note: (bm.note || "").trim(),
+      updatedAt: Date.now(),
+    };
+    const empty = !clean.season && !clean.episode && !clean.time && !clean.note;
+    if (empty) { delete item.bookmark; } else { item.bookmark = clean; }
+    saveLibrary();
+  }
+  const isSeries = (t) => t === "series" || t === "episode";
+  // Compact one-line summary of a bookmark for display on the card.
+  function bookmarkSummary(e) {
+    const b = e.bookmark;
+    if (!b) return "";
+    var parts = [];
+    if (isSeries(e.Type)) {
+      var se = "";
+      if (b.season) se += "S" + b.season;
+      if (b.episode) se += (se ? " " : "") + "E" + b.episode;
+      if (se) parts.push(se);
+    }
+    if (b.time) parts.push(b.time);
+    var head = parts.join(" \u00b7 ");
+    if (b.note) head += (head ? " \u2014 " : "") + b.note;
+    return head;
+  }
+
+  // Returns a sorted *copy* — we never reorder the stored array, so export
+  // and merge logic stay stable regardless of the chosen view order.
+  function sortedLibrary() {
+    const arr = library.slice();
+    const titleKey = (x) => (x.Title || "").toLowerCase();
+    const yearNum = (x) => {
+      const m = String(x.Year || "").match(/\d{4}/);
+      return m ? parseInt(m[0], 10) : 0;
+    };
+    const addedKey = (x) => x.addedAt || 0;
+    // "in progress" = has a bookmark and not marked watched
+    const progressRank = (x) => (x.bookmark && !x.watched) ? 0 : (x.watched ? 2 : 1);
+
+    switch (sortMode) {
+      case "added_asc":  arr.sort((a, b) => addedKey(a) - addedKey(b)); break;
+      case "title_asc":  arr.sort((a, b) => titleKey(a).localeCompare(titleKey(b))); break;
+      case "title_desc": arr.sort((a, b) => titleKey(b).localeCompare(titleKey(a))); break;
+      case "year_desc":  arr.sort((a, b) => yearNum(b) - yearNum(a)); break;
+      case "year_asc":   arr.sort((a, b) => yearNum(a) - yearNum(b)); break;
+      case "progress":
+        arr.sort((a, b) => {
+          const pr = progressRank(a) - progressRank(b);
+          if (pr !== 0) return pr;
+          return addedKey(b) - addedKey(a); // tiebreak: newest first
+        });
+        break;
+      case "added_desc":
+      default:           arr.sort((a, b) => addedKey(b) - addedKey(a)); break;
+    }
+    return arr;
+  }
+
+  // ── export / import ──
+  const EXPORT_VERSION = 1;
+  function buildExport() {
+    return JSON.stringify({
+      app: "playimdb-finder",
+      version: EXPORT_VERSION,
+      exportedAt: new Date().toISOString(),
+      count: library.length,
+      apiKey: apiKey || "",
+      library: library,
+    }, null, 2);
+  }
+
+  // Merge an incoming library array into the current one.
+  // Match by imdbID. For collisions, keep the entry whose bookmark/watched
+  // state is newer (by bookmark.updatedAt, else addedAt), so importing an
+  // older backup never clobbers fresher progress. Returns {added, updated}.
+  function mergeLibrary(incoming) {
+    let added = 0, updated = 0;
+    const stamp = (x) => Math.max(
+      (x && x.bookmark && x.bookmark.updatedAt) || 0,
+      (x && x.addedAt) || 0
+    );
+    incoming.forEach(function (inc) {
+      if (!inc || typeof inc.imdbID !== "string") return;
+      const idx = library.findIndex((x) => x.imdbID === inc.imdbID);
+      if (idx === -1) {
+        library.unshift(inc);
+        added++;
+      } else if (stamp(inc) >= stamp(library[idx])) {
+        // newer (or equal) wins; merge so we don't drop fields either side has
+        library[idx] = Object.assign({}, library[idx], inc);
+        updated++;
+      }
+    });
+    saveLibrary();
+    return { added: added, updated: updated };
+  }
+
+  // Accepts either a full export envelope or a bare array; validates shape.
+  // Returns { library: [...], apiKey: string|null }.
+  function parseImport(text) {
+    const data = JSON.parse(text); // throws on bad JSON
+    let arr = null, key = null;
+    if (Array.isArray(data)) {
+      arr = data;
+    } else if (data && Array.isArray(data.library)) {
+      arr = data.library;
+      if (typeof data.apiKey === "string" && data.apiKey.trim()) key = data.apiKey.trim();
+    }
+    if (!arr) throw new Error("No library array found in that data.");
+    // light validation: every entry needs at least an imdbID
+    const valid = arr.filter((x) => x && typeof x.imdbID === "string" && /^tt/.test(x.imdbID));
+    if (!valid.length) throw new Error("No valid titles found (entries need an imdbID).");
+    return { library: valid, apiKey: key };
+  }
+
+  function downloadText(filename, text) {
+    try {
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function flashBtn(btn, label) {
+    const orig = btn.textContent;
+    btn.textContent = label;
+    setTimeout(() => { btn.textContent = orig; }, 1500);
+  }
+  function importMessage(ok, text) {
+    $importMsg.className = "importmsg " + (ok ? "ok" : "bad");
+    $importMsg.textContent = text;
+    show($importMsg, true);
+  }
+
+  // ── TMDb API layer ──
+  // We normalize every TMDb result into the existing shape the library/render
+  // code expects: { Title, Year, Type, Poster, imdbID, tmdbId, tmdbType }.
+  // imdbID starts null and is resolved lazily (on select/save) via external_ids,
+  // so a results grid doesn't fire a lookup for every row.
+  const TMDB = "https://api.themoviedb.org/3";
+  const IMG = "https://image.tmdb.org/t/p/w185";
+
+  function tmdbUrl(path, params) {
+    const u = new URL(TMDB + path);
+    u.searchParams.set("api_key", apiKey);
+    Object.keys(params || {}).forEach((k) => {
+      if (params[k] !== undefined && params[k] !== null && params[k] !== "")
+        u.searchParams.set(k, params[k]);
+    });
+    return u.toString();
+  }
+  function tmdbValidateUrl(key) {
+    return TMDB + "/configuration?api_key=" + encodeURIComponent(key);
+  }
+
+  // Map a raw TMDb movie/tv object to our normalized entry.
+  function normalizeTmdb(r, forcedType) {
+    const type = forcedType || r.media_type ||
+      (r.title || r.release_date ? "movie" : "tv");
+    const isTv = type === "tv";
+    const title = isTv ? (r.name || r.original_name) : (r.title || r.original_title);
+    const date = isTv ? r.first_air_date : r.release_date;
+    const year = date ? String(date).slice(0, 4) : "";
+    return {
+      Title: title || "Untitled",
+      Year: year,
+      Type: isTv ? "series" : "movie",   // matches existing isSeries() logic
+      Poster: r.poster_path ? (IMG + r.poster_path) : "N/A",
+      imdbID: null,                       // resolved lazily
+      tmdbId: r.id,
+      tmdbType: isTv ? "tv" : "movie",
+      _vote: r.vote_average || 0,
+      _pop: r.popularity || 0,
+    };
+  }
+
+  // Resolve (and cache) the IMDb tt-id for a normalized entry.
+  async function resolveImdbId(entry) {
+    if (entry.imdbID) return entry.imdbID;
+    const data = await tmdbFetch(
+      tmdbUrl("/" + entry.tmdbType + "/" + entry.tmdbId + "/external_ids", {})
+    );
+    const id = data && data.imdb_id;
+    if (!id || !/^tt/.test(id)) {
+      throw new Error("No IMDb ID is listed for this title on TMDb.");
+    }
+    entry.imdbID = id;
+    return id;
+  }
+
+  async function tmdbFetch(url) {
+    const res = await fetch(url);
+    if (!res.ok) {
+      let msg = "HTTP " + res.status;
+      try { const j = await res.json(); if (j.status_message) msg = j.status_message; } catch (e) {}
+      throw new Error(msg);
+    }
+    return res.json();
+  }
+
+  // Genre list (TMDb canonical IDs). Movie + TV share most; a few differ, so we
+  // keep a merged set that works for /discover with the right media type.
+  const GENRES_MOVIE = [
+    [28,"Action"],[12,"Adventure"],[16,"Animation"],[35,"Comedy"],[80,"Crime"],
+    [99,"Documentary"],[18,"Drama"],[10751,"Family"],[14,"Fantasy"],[36,"History"],
+    [27,"Horror"],[10402,"Music"],[9648,"Mystery"],[10749,"Romance"],
+    [878,"Science Fiction"],[53,"Thriller"],[10752,"War"],[37,"Western"]
+  ];
+  const GENRES_TV = [
+    [10759,"Action & Adventure"],[16,"Animation"],[35,"Comedy"],[80,"Crime"],
+    [99,"Documentary"],[18,"Drama"],[10751,"Family"],[9648,"Mystery"],
+    [10765,"Sci-Fi & Fantasy"],[10768,"War & Politics"],[37,"Western"]
+  ];
+  // sort_by values TMDb accepts on /discover
+  const SORT_OPTIONS = [
+    ["popularity.desc", "Popularity"],
+    ["vote_average.desc", "Rating"],
+    ["primary_release_date.desc", "Release year (newest)"],
+    ["primary_release_date.asc", "Release year (oldest)"],
+  ];
+  // TV uses first_air_date.* instead of primary_release_date.*
+  function sortForType(sortVal, isTv) {
+    if (!isTv) return sortVal;
+    return sortVal.replace("primary_release_date", "first_air_date");
+  }
+
+
+  const TYPE_LABEL = { movie: "Movie", series: "TV Series", episode: "Episode", game: "Game" };
+  const prettyType = (t) => TYPE_LABEL[t] || (t ? t[0].toUpperCase() + t.slice(1) : "Title");
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const hasPoster = (p) => p && p !== "N/A";
+  const cssEsc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/[^\w-]/g, "\\$&");
+  const playUrlOf = (id) => "https://www.playimdb.com/title/" + id + "/";
+  const imdbUrlOf = (id) => "https://www.imdb.com/title/" + id + "/";
+  // Stable per-result key usable before the IMDb id is resolved.
+  const entryKey = (e) => e.imdbID || (e.tmdbType + ":" + e.tmdbId);
+  // Is this result already in the library? Match on imdbID if known, else tmdb id.
+  function entrySaved(e) {
+    if (e.imdbID && inLibrary(e.imdbID)) return true;
+    if (e.tmdbId) return library.some((x) => x.tmdbId === e.tmdbId && x.tmdbType === e.tmdbType);
+    return false;
+  }
+
+  // ── icon strings ──
+  const filmPH = '<div class="poster ph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.5"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg></div>';
+  const svgStarOutline = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const svgStarFilled = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+  const svgExternal = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+  const svgEye = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const svgTrash = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+  const svgBookmark = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  const svgBookmarkFill = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+  const svgClock = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+
+  // ── DOM refs ──
+  const $tabSearch = document.getElementById("tabSearch");
+  const $tabLibrary = document.getElementById("tabLibrary");
+  const $libCount = document.getElementById("libCount");
+  const $viewSearch = document.getElementById("viewSearch");
+  const $viewLibrary = document.getElementById("viewLibrary");
+  const $libList = document.getElementById("libList");
+  const $tabBrowse = document.getElementById("tabBrowse");
+  const $viewBrowse = document.getElementById("viewBrowse");
+  const $brMedia = document.getElementById("brMedia");
+  const $brGenre = document.getElementById("brGenre");
+  const $brSort = document.getElementById("brSort");
+  const $brResults = document.getElementById("brResults");
+  const $brStatus = document.getElementById("brStatus");
+  const $brError = document.getElementById("brError");
+  const $brPanel = document.getElementById("brPanel");
+  const $brPager = document.getElementById("brPager");
+  const $brPrev = document.getElementById("brPrev");
+  const $brNext = document.getElementById("brNext");
+  const $brPageInfo = document.getElementById("brPageInfo");
+  const $libToolbar = document.getElementById("libToolbar");
+  const $exportFile = document.getElementById("exportFile");
+  const $exportClip = document.getElementById("exportClip");
+  const $importToggle = document.getElementById("importToggle");
+  const $importPanel = document.getElementById("importPanel");
+  const $importText = document.getElementById("importText");
+  const $importMerge = document.getElementById("importMerge");
+  const $importPickFile = document.getElementById("importPickFile");
+  const $importCancel = document.getElementById("importCancel");
+  const $importFile = document.getElementById("importFile");
+  const $importMsg = document.getElementById("importMsg");
+  const $sortSel = document.getElementById("sortSel");
+
+  const $keySetup = document.getElementById("keySetup");
+  const $keyBar = document.getElementById("keyBar");
+  const $keyInput = document.getElementById("keyInput");
+  const $keySave = document.getElementById("keySave");
+  const $keyChange = document.getElementById("keyChange");
+  const $keyError = document.getElementById("keyError");
+  const $q = document.getElementById("q");
+  const $clear = document.getElementById("clear");
+  const $status = document.getElementById("status");
+  const $error = document.getElementById("error");
+  const $results = document.getElementById("results");
+  const $panel = document.getElementById("panel");
+
+  let reqId = 0;
+  let debounce = null;
+  let lastResults = [];   // cache of current search results for re-render
+  let selected = null;    // currently selected entry (detail panel)
+
+  const show = (el, on) => el.classList.toggle("hidden", !on);
+
+  // ── tabs / views ──
+  function setView(view) {
+    $tabSearch.classList.toggle("active", view === "search");
+    $tabBrowse.classList.toggle("active", view === "browse");
+    $tabLibrary.classList.toggle("active", view === "library");
+    show($viewSearch, view === "search");
+    show($viewBrowse, view === "browse");
+    show($viewLibrary, view === "library");
+    if (view === "library") renderLibrary();
+    if (view === "browse") ensureBrowseInit();
+  }
+
+  function refreshLibCount() {
+    const n = library.length;
+    $libCount.textContent = n;
+    show($libCount, n > 0);
+  }
+
+  // ── key state ──
+  function reflectKeyState() {
+    const have = !!apiKey;
+    show($keySetup, !have);
+    show($keyBar, have);
+    $q.disabled = !have;
+    if (have) $q.focus();
+  }
+
+  async function saveKey() {
+    const k = $keyInput.value.trim();
+    show($keyError, false);
+    if (!k) return;
+    $keySave.textContent = "Checking\u2026";
+    $keySave.disabled = true;
+    try {
+      const data = await tmdbFetch(tmdbValidateUrl(k));
+      if (!data || !data.images) throw new Error("Unexpected response from TMDb.");
+      apiKey = k;
+      try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
+      $keyInput.value = "";
+      reflectKeyState();
+    } catch (e) {
+      $keyError.innerHTML = '<div class="title">That key didn\u2019t work.</div>' +
+        '<div class="detail">' + esc(e.message) + "</div>";
+      show($keyError, true);
+    } finally {
+      $keySave.textContent = "Save";
+      $keySave.disabled = false;
+    }
+  }
+
+  function changeKey() {
+    apiKey = "";
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    $results.innerHTML = ""; show($status, false); show($error, false); show($panel, false);
+    $q.value = ""; $clear.style.display = "none"; selected = null; lastResults = [];
+    reflectKeyState();
+    $keyInput.focus();
+  }
+
+  // ── search results ──
+  function renderResults(list) {
+    lastResults = list;
+    if (!list.length) { $results.innerHTML = ""; return; }
+    $results.innerHTML = list.map(function (e) {
+      const poster = hasPoster(e.Poster)
+        ? '<img class="poster" src="' + esc(e.Poster) + '" alt="" />' : filmPH;
+      const year = e.Year ? '<span class="pyear">' + esc(e.Year) + "</span>" : "";
+      const saved = entrySaved(e);
+      const k = entryKey(e);
+      return '<div class="card clickable" data-key="' + esc(k) + '">' + poster +
+        '<div class="meta open"><div class="name">' + esc(e.Title) + "</div>" +
+        '<div class="line2"><span class="ptype">' + esc(prettyType(e.Type)) + "</span>" + year + "</div></div>" +
+        '<button class="star' + (saved ? " saved" : "") + '" data-star="' + esc(k) + '" title="' +
+          (saved ? "In library" : "Add to library") + '">' + (saved ? svgStarFilled : svgStarOutline) + "</button>" +
+        "</div>";
+    }).join("");
+
+    Array.prototype.forEach.call($results.querySelectorAll(".card"), function (card) {
+      const k = card.getAttribute("data-key");
+      const obj = list.find((x) => entryKey(x) === k);
+      card.querySelector(".open").addEventListener("click", () => selectEntry(obj));
+      const posterEl = card.querySelector(".poster");
+      if (posterEl) posterEl.addEventListener("click", () => selectEntry(obj));
+      card.querySelector(".star").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        toggleSaveFromSearch(obj, this);
+      });
+    });
+  }
+
+  async function toggleSaveFromSearch(obj, starEl) {
+    if (entrySaved(obj)) {
+      // remove: need the stored entry's imdbID
+      const stored = obj.imdbID
+        ? library.find((x) => x.imdbID === obj.imdbID)
+        : library.find((x) => x.tmdbId === obj.tmdbId && x.tmdbType === obj.tmdbType);
+      if (stored) removeFromLibrary(stored.imdbID);
+      starEl.classList.remove("saved");
+      starEl.innerHTML = svgStarOutline;
+      starEl.title = "Add to library";
+    } else {
+      // add: resolve the IMDb id first (so the library entry & playimdb URL work)
+      const prev = starEl.innerHTML;
+      starEl.innerHTML = '<span class="ministar-spin"></span>';
+      try {
+        await resolveImdbId(obj);
+      } catch (e) {
+        starEl.innerHTML = prev;
+        flashError(e.message);
+        return;
+      }
+      addToLibrary(obj);
+      starEl.classList.add("saved");
+      starEl.innerHTML = svgStarFilled;
+      starEl.title = "In library";
+    }
+    refreshLibCount();
+  }
+
+  // brief inline error toast under the search box
+  function flashError(msg) {
+    $error.innerHTML = '<div class="title">Couldn\u2019t add that title.</div>' +
+      '<div class="detail">' + esc(msg) + "</div>";
+    show($error, true);
+    setTimeout(() => show($error, false), 3500);
+  }
+
+  // ── detail panel ──
+  // Generalized so both Search and Browse can show the detail panel into their
+  // own containers. pagerEl may be null (Search has no pager). backFn re-renders
+  // the originating list (to refresh star states) when the user taps Back.
+  async function selectEntryInto(e, panelEl, listEl, pagerEl, backFn) {
+    selected = e;
+    show(panelEl, true); show(listEl, false);
+    if (pagerEl) show(pagerEl, false);
+
+    const goBack = function () {
+      selected = null;
+      show(panelEl, false); show(listEl, true);
+      if (pagerEl && brState.results.length) show(pagerEl, true);
+      backFn();
+    };
+
+    if (!e.imdbID) {
+      panelEl.innerHTML =
+        '<div class="status" style="padding:4px 0"><span class="spinner"></span> Fetching stream link\u2026</div>';
+      try {
+        await resolveImdbId(e);
+      } catch (err) {
+        panelEl.innerHTML =
+          '<div class="err" style="margin:0"><div class="title">No stream link available.</div>' +
+          '<div class="detail">' + esc(err.message) + "</div></div>" +
+          '<div class="actions" style="margin-top:12px"><button class="newsearch" id="backBtn">&larr; Back</button></div>';
+        panelEl.querySelector("#backBtn").addEventListener("click", goBack);
+        return;
+      }
+      if (selected !== e) return; // navigated away while resolving
+    }
+
+    const playUrl = playUrlOf(e.imdbID);
+    const imdbUrl = imdbUrlOf(e.imdbID);
+    const poster = hasPoster(e.Poster)
+      ? '<img class="poster" src="' + esc(e.Poster) + '" alt="" />' : filmPH;
+    const yr = e.Year ? ' <span class="yr">(' + esc(e.Year) + ")</span>" : "";
+    const saved = entrySaved(e);
+
+    panelEl.innerHTML =
+      '<div class="top">' + poster +
+      '<div style="min-width:0;flex:1"><div class="title">' + esc(e.Title) + yr + "</div>" +
+      '<span class="pill">' + esc(prettyType(e.Type)) + "</span></div></div>" +
+      '<div class="label">Stream URL</div>' +
+      '<div class="urlbox">' + esc(playUrl) + "</div>" +
+      '<div class="actions">' +
+        '<a class="btn primary" href="' + esc(playUrl) + '" target="_blank" rel="noopener noreferrer">' + svgExternal + ' Open stream</a>' +
+        '<button class="btn ghost" id="copyBtn">' +
+          '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy URL</button>' +
+        '<button class="btn' + (saved ? " saved" : "") + '" id="saveBtn">' +
+          (saved ? svgStarFilled : svgStarOutline) + " " + (saved ? "Saved" : "Save") + "</button>" +
+        '<a class="btn plain" href="' + esc(imdbUrl) + '" target="_blank" rel="noopener noreferrer">IMDb page</a>' +
+        '<button class="newsearch" id="backBtn">&larr; Back</button>' +
+      "</div>";
+
+    panelEl.querySelector("#backBtn").addEventListener("click", goBack);
+    panelEl.querySelector("#copyBtn").addEventListener("click", function () {
+      const btn = this;
+      navigator.clipboard.writeText(playUrl).then(function () {
+        btn.classList.add("copied");
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied';
+        setTimeout(function () {
+          btn.classList.remove("copied");
+          btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy URL';
+        }, 1600);
+      }).catch(function () {});
+    });
+    panelEl.querySelector("#saveBtn").addEventListener("click", function () {
+      const btn = this;
+      if (entrySaved(e)) {
+        const stored = e.imdbID ? library.find((x) => x.imdbID === e.imdbID)
+          : library.find((x) => x.tmdbId === e.tmdbId && x.tmdbType === e.tmdbType);
+        if (stored) removeFromLibrary(stored.imdbID);
+        btn.classList.remove("saved");
+        btn.innerHTML = svgStarOutline + " Save";
+      } else {
+        addToLibrary(e);
+        btn.classList.add("saved");
+        btn.innerHTML = svgStarFilled + " Saved";
+      }
+      refreshLibCount();
+    });
+  }
+
+  // Search uses the shared detail panel.
+  function selectEntry(e) {
+    return selectEntryInto(e, $panel, $results, null, () => {
+      renderResults(lastResults); $q.focus();
+    });
+  }
+
+  // ── browse (discover) ──
+  let browseReady = false;
+  let brState = { media: "movie", genre: "", sort: "popularity.desc", page: 1, totalPages: 1, results: [] };
+
+  function fillSelect(sel, pairs, selectedVal) {
+    sel.innerHTML = pairs.map(([v, l]) =>
+      '<option value="' + esc(String(v)) + '"' + (String(v) === String(selectedVal) ? " selected" : "") + ">" + esc(l) + "</option>"
+    ).join("");
+  }
+
+  function populateGenres() {
+    const isTv = brState.media === "tv";
+    const list = isTv ? GENRES_TV : GENRES_MOVIE;
+    const pairs = [["", "All genres"]].concat(list.map(([id, name]) => [id, name]));
+    // keep current genre if it still exists for this media type
+    const keep = list.some(([id]) => String(id) === String(brState.genre)) ? brState.genre : "";
+    brState.genre = keep;
+    fillSelect($brGenre, pairs, keep);
+  }
+
+  function ensureBrowseInit() {
+    if (browseReady) return;
+    browseReady = true;
+    fillSelect($brSort, SORT_OPTIONS, brState.sort);
+    populateGenres();
+    runBrowse(1);
+  }
+
+  async function runBrowse(page) {
+    const id = ++reqId;
+    brState.page = page;
+    show($brError, false); show($brPager, false); show($brPanel, false);
+    $brStatus.innerHTML = '<span class="spinner"></span> Loading\u2026';
+    show($brStatus, true);
+    const isTv = brState.media === "tv";
+    try {
+      const data = await tmdbFetch(tmdbUrl("/discover/" + brState.media, {
+        sort_by: sortForType(brState.sort, isTv),
+        with_genres: brState.genre || undefined,
+        page: String(page),
+        include_adult: "false",
+        "vote_count.gte": brState.sort.indexOf("vote_average") === 0 ? "200" : undefined,
+      }));
+      if (id !== reqId) return;
+      show($brStatus, false);
+      brState.totalPages = Math.min(data.total_pages || 1, 500);
+      const list = (data.results || []).map((r) => normalizeTmdb(r, isTv ? "tv" : "movie"));
+      brState.results = list;
+      renderBrowse(list);
+      if (list.length) {
+        $brPageInfo.textContent = "Page " + page + " of " + brState.totalPages;
+        $brPrev.disabled = page <= 1;
+        $brNext.disabled = page >= brState.totalPages;
+        show($brPager, true);
+      }
+    } catch (e) {
+      if (id !== reqId) return;
+      show($brStatus, false);
+      $brError.innerHTML = '<div class="title">Couldn\u2019t load titles.</div>' +
+        '<div class="detail">' + esc(e.message) + "</div>";
+      show($brError, true); $brResults.innerHTML = "";
+    }
+  }
+
+  function renderBrowse(list) {
+    if (!list.length) {
+      $brResults.innerHTML = '<div class="empty">No titles match those filters.</div>';
+      return;
+    }
+    $brResults.innerHTML = list.map(function (e) {
+      const poster = hasPoster(e.Poster)
+        ? '<img class="poster" src="' + esc(e.Poster) + '" alt="" />' : filmPH;
+      const year = e.Year ? '<span class="pyear">' + esc(e.Year) + "</span>" : "";
+      const rating = e._vote ? '<span class="ratepill">★ ' + e._vote.toFixed(1) + "</span>" : "";
+      const saved = entrySaved(e);
+      const k = entryKey(e);
+      return '<div class="card clickable" data-key="' + esc(k) + '">' + poster +
+        '<div class="meta open"><div class="name">' + esc(e.Title) + "</div>" +
+        '<div class="line2"><span class="ptype">' + esc(prettyType(e.Type)) + "</span>" + year + rating + "</div></div>" +
+        '<button class="star' + (saved ? " saved" : "") + '" data-star="' + esc(k) + '" title="' +
+          (saved ? "In library" : "Add to library") + '">' + (saved ? svgStarFilled : svgStarOutline) + "</button>" +
+        "</div>";
+    }).join("");
+
+    Array.prototype.forEach.call($brResults.querySelectorAll(".card"), function (card) {
+      const k = card.getAttribute("data-key");
+      const obj = list.find((x) => entryKey(x) === k);
+      const open = () => selectEntryInto(obj, $brPanel, $brResults, $brPager, () => renderBrowse(brState.results));
+      card.querySelector(".open").addEventListener("click", open);
+      const posterEl = card.querySelector(".poster");
+      if (posterEl) posterEl.addEventListener("click", open);
+      card.querySelector(".star").addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        toggleSaveFromSearch(obj, this);
+      });
+    });
+  }
+
+  // ── library view ──
+  function renderLibrary() {
+    refreshLibCount();
+    show($libToolbar, true);
+    if ($sortSel.value !== sortMode) $sortSel.value = sortMode;
+    const empty = !library.length;
+    $exportFile.disabled = empty;
+    $exportClip.disabled = empty;
+    if (empty) {
+      $libList.innerHTML =
+        '<div class="empty"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+        '<div>Your library is empty.<br/>Star a title from search to save it here, or Import a backup.</div></div>';
+      return;
+    }
+    $libList.innerHTML = sortedLibrary().map(function (e) {
+      const poster = hasPoster(e.Poster)
+        ? '<img class="poster" src="' + esc(e.Poster) + '" alt="" />' : filmPH;
+      const year = e.Year ? '<span class="pyear">' + esc(e.Year) + "</span>" : "";
+      const watchedTag = e.watched ? '<span class="watchedtag">Watched</span>' : "";
+      const hasBm = !!e.bookmark;
+      const summary = bookmarkSummary(e);
+      const bmLine = summary
+        ? '<div class="bmline">' + svgClock + "<span>" + esc(summary) + "</span></div>" : "";
+      const series = isSeries(e.Type);
+      const b = e.bookmark || {};
+
+      // inline editor (hidden until the bookmark button is tapped)
+      const editor =
+        '<div class="bmedit hidden" data-edit="' + esc(e.imdbID) + '">' +
+          (series
+            ? '<div class="bmfields">' +
+                '<div class="bmf"><label>Season</label><input class="bmin" data-f="season" inputmode="numeric" value="' + esc(b.season || "") + '" placeholder="1" /></div>' +
+                '<div class="bmf"><label>Episode</label><input class="bmin" data-f="episode" inputmode="numeric" value="' + esc(b.episode || "") + '" placeholder="1" /></div>' +
+                '<div class="bmf"><label>Time</label><input class="bmin" data-f="time" value="' + esc(b.time || "") + '" placeholder="12:40" /></div>' +
+              "</div>"
+            : '<div class="bmfields"><div class="bmf grow"><label>Timestamp</label><input class="bmin" data-f="time" value="' + esc(b.time || "") + '" placeholder="1:14:30" /></div></div>') +
+          '<input class="bmin note" data-f="note" value="' + esc(b.note || "") + '" placeholder="Note (optional)" />' +
+          '<div class="bmbtns">' +
+            '<button class="btn primary sm" data-save="' + esc(e.imdbID) + '">Save</button>' +
+            (hasBm ? '<button class="linklike" data-clearbm="' + esc(e.imdbID) + '">Clear</button>' : "") +
+            '<button class="linklike" data-canceledit="' + esc(e.imdbID) + '">Cancel</button>' +
+          "</div>" +
+        "</div>";
+
+      return '<div class="card libcard" data-id="' + esc(e.imdbID) + '">' +
+        '<div class="cardrow">' + poster +
+        '<div class="meta"><div class="name">' + esc(e.Title) + "</div>" +
+        '<div class="line2"><span class="ptype">' + esc(prettyType(e.Type)) + "</span>" + year + watchedTag + "</div>" +
+        bmLine + "</div>" +
+        '<div class="rowacts">' +
+          '<a class="iconbtn" href="' + esc(playUrlOf(e.imdbID)) + '" target="_blank" rel="noopener noreferrer" title="Open stream">' + svgExternal + "</a>" +
+          '<button class="iconbtn bm' + (hasBm ? " on" : "") + '" data-bm="' + esc(e.imdbID) + '" title="' + (hasBm ? "Edit bookmark" : "Add bookmark") + '">' + (hasBm ? svgBookmarkFill : svgBookmark) + "</button>" +
+          '<button class="iconbtn watch' + (e.watched ? " on" : "") + '" data-watch="' + esc(e.imdbID) + '" title="' + (e.watched ? "Mark unwatched" : "Mark watched") + '">' + svgEye + "</button>" +
+          '<button class="iconbtn danger" data-del="' + esc(e.imdbID) + '" title="Remove">' + svgTrash + "</button>" +
+        "</div></div>" +
+        editor +
+        "</div>";
+    }).join("");
+
+    // bookmark: toggle inline editor
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-bm]"), function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-bm");
+        const ed = $libList.querySelector('[data-edit="' + cssEsc(id) + '"]');
+        if (ed) {
+          ed.classList.toggle("hidden");
+          if (!ed.classList.contains("hidden")) {
+            const first = ed.querySelector(".bmin");
+            if (first) first.focus();
+          }
+        }
+      });
+    });
+    // bookmark: save
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-save]"), function (btn) {
+      btn.addEventListener("click", function () {
+        const id = btn.getAttribute("data-save");
+        const ed = $libList.querySelector('[data-edit="' + cssEsc(id) + '"]');
+        const vals = {};
+        Array.prototype.forEach.call(ed.querySelectorAll(".bmin"), function (inp) {
+          vals[inp.getAttribute("data-f")] = inp.value;
+        });
+        setBookmark(id, vals);
+        renderLibrary();
+      });
+    });
+    // bookmark: clear
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-clearbm]"), function (btn) {
+      btn.addEventListener("click", function () {
+        setBookmark(btn.getAttribute("data-clearbm"), {});
+        renderLibrary();
+      });
+    });
+    // bookmark: cancel
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-canceledit]"), function (btn) {
+      btn.addEventListener("click", function () {
+        const ed = $libList.querySelector('[data-edit="' + cssEsc(btn.getAttribute("data-canceledit")) + '"]');
+        if (ed) ed.classList.add("hidden");
+      });
+    });
+
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-watch]"), function (btn) {
+      btn.addEventListener("click", function () {
+        toggleWatched(btn.getAttribute("data-watch"));
+        renderLibrary();
+      });
+    });
+    Array.prototype.forEach.call($libList.querySelectorAll("[data-del]"), function (btn) {
+      btn.addEventListener("click", function () {
+        removeFromLibrary(btn.getAttribute("data-del"));
+        renderLibrary();
+      });
+    });
+  }
+
+  // ── search runner ──
+  async function runSearch(value) {
+    const id = ++reqId;
+    show($error, false);
+    $status.innerHTML = '<span class="spinner"></span> Searching\u2026';
+    show($status, true);
+    try {
+      const data = await tmdbFetch(tmdbUrl("/search/multi", {
+        query: value, include_adult: "false", page: "1",
+      }));
+      if (id !== reqId) return;
+      show($status, false);
+      const raw = (data.results || []).filter(
+        (r) => r.media_type === "movie" || r.media_type === "tv"
+      );
+      if (!raw.length) {
+        $status.textContent = "No titles found for \u201c" + value + "\u201d.";
+        show($status, true); $results.innerHTML = ""; lastResults = []; return;
+      }
+      renderResults(raw.map((r) => normalizeTmdb(r)));
+    } catch (e) {
+      if (id !== reqId) return;
+      show($status, false);
+      $error.innerHTML = '<div class="title">Couldn\u2019t reach TMDb.</div>' +
+        '<div class="detail">' + esc(e.message) + ' \u2014 if this mentions the API key, use "Change key" to re-enter it.</div>';
+      show($error, true); $results.innerHTML = "";
+    }
+  }
+
+  // ── events ──
+  $tabSearch.addEventListener("click", () => setView("search"));
+  $tabBrowse.addEventListener("click", () => setView("browse"));
+  $tabLibrary.addEventListener("click", () => setView("library"));
+
+  $brMedia.addEventListener("change", function () {
+    brState.media = this.value;
+    fillSelect($brSort, SORT_OPTIONS, brState.sort);
+    populateGenres();
+    runBrowse(1);
+  });
+  $brGenre.addEventListener("change", function () { brState.genre = this.value; runBrowse(1); });
+  $brSort.addEventListener("change", function () { brState.sort = this.value; runBrowse(1); });
+  $brPrev.addEventListener("click", function () { if (brState.page > 1) runBrowse(brState.page - 1); });
+  $brNext.addEventListener("click", function () { if (brState.page < brState.totalPages) runBrowse(brState.page + 1); });
+
+  $keySave.addEventListener("click", saveKey);
+  $keyInput.addEventListener("keydown", (e) => { if (e.key === "Enter") saveKey(); });
+  $keyChange.addEventListener("click", changeKey);
+
+  // export / import
+  function timestampName() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return "playimdb-library-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".json";
+  }
+  $exportFile.addEventListener("click", function () {
+    if (!library.length) return;
+    const ok = downloadText(timestampName(), buildExport());
+    flashBtn($exportFile, ok ? "Saved" : "Failed");
+  });
+  $exportClip.addEventListener("click", function () {
+    if (!library.length) return;
+    navigator.clipboard.writeText(buildExport())
+      .then(() => flashBtn($exportClip, "Copied"))
+      .catch(() => flashBtn($exportClip, "Failed"));
+  });
+  $importToggle.addEventListener("click", function () {
+    const opening = $importPanel.classList.contains("hidden");
+    show($importPanel, opening);
+    if (opening) { show($importMsg, false); $importText.focus(); }
+  });
+  $importCancel.addEventListener("click", function () {
+    show($importPanel, false); $importText.value = ""; show($importMsg, false);
+  });
+  $importPickFile.addEventListener("click", () => $importFile.click());
+  $importFile.addEventListener("change", function () {
+    const file = this.files && this.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { $importText.value = reader.result; doImport(); };
+    reader.onerror = () => importMessage(false, "Couldn't read that file.");
+    reader.readAsText(file);
+    this.value = ""; // allow re-selecting the same file later
+  });
+  $importMerge.addEventListener("click", doImport);
+
+  $sortSel.addEventListener("change", function () {
+    sortMode = this.value;
+    try { localStorage.setItem(SORT_STORE, sortMode); } catch (e) {}
+    renderLibrary();
+  });
+
+  function doImport() {
+    const text = $importText.value.trim();
+    if (!text) { importMessage(false, "Nothing to import — paste JSON or choose a file."); return; }
+    let parsed;
+    try { parsed = parseImport(text); }
+    catch (e) { importMessage(false, "Import failed: " + e.message); return; }
+    const res = mergeLibrary(parsed.library);
+
+    // Apply the key only if this device doesn't already have one — importing an
+    // older backup must never overwrite a key you've since updated here.
+    let keyMsg = "";
+    if (parsed.apiKey && !apiKey) {
+      apiKey = parsed.apiKey;
+      try { localStorage.setItem(KEY_STORE, apiKey); } catch (e) {}
+      reflectKeyState();
+      keyMsg = " · API key applied";
+    } else if (parsed.apiKey && apiKey && parsed.apiKey !== apiKey) {
+      keyMsg = " · kept existing key";
+    }
+
+    importMessage(true, "Imported \u2014 " + res.added + " added, " + res.updated + " updated" + keyMsg + ".");
+    $importText.value = "";
+    renderLibrary();
+    // renderLibrary rebuilt the list but the import panel lives above it and persists;
+    // keep the success message visible briefly, then collapse.
+    setTimeout(() => { show($importPanel, false); show($importMsg, false); }, 2600);
+  }
+
+  $q.addEventListener("input", function () {
+    const v = $q.value.trim();
+    $clear.style.display = $q.value ? "flex" : "none";
+    if (debounce) clearTimeout(debounce);
+    selected = null;
+    show($panel, false); show($results, true);
+    if (!v) { $results.innerHTML = ""; show($status, false); show($error, false); lastResults = []; return; }
+    debounce = setTimeout(() => runSearch(v), 350);
+  });
+  $clear.addEventListener("click", function () {
+    $q.value = ""; $clear.style.display = "none"; $results.innerHTML = "";
+    show($status, false); show($error, false); show($panel, false);
+    selected = null; lastResults = []; $q.focus();
+  });
+
+  // ── init ──
+  reflectKeyState();
+  refreshLibCount();
+})();
+</script>
+
+<script>
+// Service worker registration. Wrapped in feature detection because the
+// app must still work fine when opened from file:// (where SW isn't available)
+// or in older WebViews. Failure here is silent and non-blocking.
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function (e) {
+      console.warn("Service worker registration failed:", e);
+    });
+  });
+}
+</script>
+</body>
+</html>
