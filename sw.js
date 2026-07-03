@@ -10,7 +10,7 @@
 // Bump CACHE_VERSION whenever index.html/manifest/icons change; the activate
 // step purges old caches so the new shell takes effect on the next launch.
 
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const SHELL_CACHE = "shell-" + CACHE_VERSION;
 const SHELL_FILES = [
   "./",
@@ -44,10 +44,11 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // Always go to network for TMDb API + posters and playimdb streams.
+  // Always go to network for TMDb API + posters and streamimdb streams.
   if (
     url.hostname === "api.themoviedb.org" ||
     url.hostname === "image.tmdb.org" ||
+    url.hostname.endsWith("streamimdb.ru") ||
     url.hostname.endsWith("playimdb.com")
   ) {
     return; // let the browser handle it normally

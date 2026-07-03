@@ -362,7 +362,7 @@
   <p class="foot">
     Search and browse via the free TMDb API. Library is saved in this browser only —
     use Export to back it up or move it to another device (e.g. via Drive/iCloud/Dropbox).
-    Stream links point to playimdb.com, a third-party aggregator that embeds players it doesn't host.
+    Stream links point to streamimdb.ru, a third-party aggregator that embeds players it doesn't host.
     Opens in a new tab. For the cleanest viewing, open streams in <b>Firefox with uBlock Origin</b> -
     it blocks the trackers, pop-ups and overlay ads across the player's nested frames.
   </p>
@@ -651,7 +651,18 @@
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const hasPoster = (p) => p && p !== "N/A";
   const cssEsc = (s) => (window.CSS && CSS.escape) ? CSS.escape(s) : String(s).replace(/[^\w-]/g, "\\$&");
-  const playUrlOf = (id) => "https://www.playimdb.com/title/" + id + "/";
+  // playUrlOf takes an entry (not just an ID) because streamimdb.ru has separate
+  // paths for movies and TV. tmdbType is the source of truth on newer entries;
+  // for older library items that predate the TMDb switch we fall back to Type.
+  function playUrlOf(entry) {
+    var seg = "movie";
+    if (entry && entry.tmdbType) {
+      seg = entry.tmdbType === "tv" ? "tv" : "movie";
+    } else if (entry && isSeries(entry.Type)) {
+      seg = "tv";
+    }
+    return "https://streamimdb.ru/embed/" + seg + "/" + entry.imdbID + "/";
+  }
   const imdbUrlOf = (id) => "https://www.imdb.com/title/" + id + "/";
   // Stable per-result key usable before the IMDb id is resolved.
   const entryKey = (e) => e.imdbID || (e.tmdbType + ":" + e.tmdbId);
@@ -885,7 +896,7 @@
       if (selected !== e) return; // navigated away while resolving
     }
 
-    const playUrl = playUrlOf(e.imdbID);
+    const playUrl = playUrlOf(e);
     const imdbUrl = imdbUrlOf(e.imdbID);
     const poster = hasPoster(e.Poster)
       ? '<img class="poster" src="' + esc(e.Poster) + '" alt="" />' : filmPH;
@@ -1092,7 +1103,7 @@
         '<div class="line2"><span class="ptype">' + esc(prettyType(e.Type)) + "</span>" + year + watchedTag + "</div>" +
         bmLine + "</div>" +
         '<div class="rowacts">' +
-          '<a class="iconbtn" href="' + esc(playUrlOf(e.imdbID)) + '" target="_blank" rel="noopener noreferrer" title="Open stream">' + svgExternal + "</a>" +
+          '<a class="iconbtn" href="' + esc(playUrlOf(e)) + '" target="_blank" rel="noopener noreferrer" title="Open stream">' + svgExternal + "</a>" +
           '<button class="iconbtn bm' + (hasBm ? " on" : "") + '" data-bm="' + esc(e.imdbID) + '" title="' + (hasBm ? "Edit bookmark" : "Add bookmark") + '">' + (hasBm ? svgBookmarkFill : svgBookmark) + "</button>" +
           '<button class="iconbtn watch' + (e.watched ? " on" : "") + '" data-watch="' + esc(e.imdbID) + '" title="' + (e.watched ? "Mark unwatched" : "Mark watched") + '">' + svgEye + "</button>" +
           '<button class="iconbtn danger" data-del="' + esc(e.imdbID) + '" title="Remove">' + svgTrash + "</button>" +
